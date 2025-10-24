@@ -12,11 +12,10 @@ from pydantic import BaseModel, ConfigDict
 Base = declarative_base()
 
 # Конфигурация БД
-DATABASE_URL = "postgresql+psycopg2://postgres:1234@localhost:5432/libTool"
+DATABASE_URL = "postgresql+psycopg2://user_10:password10@10.115.0.67:5432/edu_practice01_10"
 
 engine = create_engine(DATABASE_URL, echo=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
 
 def get_db():
     db = SessionLocal()
@@ -43,7 +42,6 @@ class Book(Base):
 
     issues = relationship("BookIssue", back_populates="book")
 
-
 class Reader(Base):
     __tablename__ = "reader"
     id = Column(Integer, primary_key=True, index=True)
@@ -55,7 +53,6 @@ class Reader(Base):
     status = Column(String(20), default="active")
 
     issues = relationship("BookIssue", back_populates="reader")
-
 
 class BookIssue(Base):
     __tablename__ = "book_issue"
@@ -69,7 +66,6 @@ class BookIssue(Base):
 
     book = relationship("Book", back_populates="issues")
     reader = relationship("Reader", back_populates="issues")
-
 
 # ---------- Pydantic СХЕМЫ ----------
 
@@ -345,44 +341,6 @@ class BookIssueStore:
             db.rollback()
             print(f"❌ Ошибка отметки просрочки: {e}")
             return False
-
-
-    def cleanup_temp_files(max_age_hours=24):
-        """Очистка старых временных файлов (сертификатов и Excel)"""
-        try:
-            # Очистка сертификатов
-            temp_cert_dir = templates_dir / "temp_certificates"
-            if temp_cert_dir.exists():
-                current_time = time.time()
-                deleted_count = 0
-
-                for file_path in temp_cert_dir.glob("certificate_book_*.docx"):
-                    if current_time - file_path.stat().st_mtime > max_age_hours * 3600:
-                        file_path.unlink()
-                        deleted_count += 1
-                        print(f"🗑️ Удален старый файл сертификата: {file_path.name}")
-
-                if deleted_count > 0:
-                    print(f"✅ Очищено {deleted_count} временных файлов сертификатов")
-
-            # Очистка Excel файлов
-            temp_excel_dir = templates_dir / "temp_exports"
-            if temp_excel_dir.exists():
-                current_time = time.time()
-                deleted_count = 0
-
-                for file_path in temp_excel_dir.glob("выдачи_книг_*.xlsx"):
-                    if current_time - file_path.stat().st_mtime > max_age_hours * 3600:
-                        file_path.unlink()
-                        deleted_count += 1
-                        print(f"🗑️ Удален старый Excel файл: {file_path.name}")
-
-                if deleted_count > 0:
-                    print(f"✅ Очищено {deleted_count} временных Excel файлов")
-
-        except Exception as e:
-            print(f"⚠️ Ошибка при очистке временных файлов: {e}")
-
 
 # ---------- Экземпляры ----------
 book_store = BookStore()

@@ -31,7 +31,7 @@ def create_rules_pdf():
 
     # Добавляем водяной знак "LibTool" на задний план - менее яркий и на всю страницу
     c.setFillColor(lightgrey)
-    c.setFillAlpha(0.45)  # Делаем очень прозрачным
+    c.setFillAlpha(0.25)  # Делаем очень прозрачным
     c.setFont("Helvetica", 60)
     c.rotate(45)
 
